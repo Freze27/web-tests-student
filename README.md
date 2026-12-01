@@ -39,26 +39,37 @@ npx playwright install chromium
 # Все тесты проекта
 npm test
 
+# Первый тест из практики по автоматизации UI
+npm test -- tests/practice/empty-login.spec.js
+
+# Два теста практики по архитектуре
+npm test -- tests/practice/login.spec.js
+
+# Каждый тест практики по архитектуре отдельно
+npm test -- tests/practice/login.spec.js -g "Пустая форма"
+npm test -- tests/practice/login.spec.js -g "Вход через API"
+
+# Три прогона каждого теста практики по архитектуре
+npm test -- tests/practice/login.spec.js --repeat-each=3
+
 # Запуск с видимым браузером
-npm test -- --headed
+npm test -- tests/practice/login.spec.js --headed
 
 # Пошаговая отладка в Playwright Inspector
-npm test -- --debug
+npm test -- tests/practice/login.spec.js --debug
 
 # Интерактивный режим Playwright
-npm test -- --ui
+npm test -- tests/practice/login.spec.js --ui
 
 # Открыть HTML-отчёт после запуска
 npm run report
 ```
 
-В исходном tests/empty-login.spec.js оставлен throw с сообщением TODO. До реализации сценария запуск завершится этой ошибкой. Замените заготовку своим тестом и удалите throw.
-
 При падении Playwright сохраняет screenshot и trace в test-results. В HTML-отчёте можно открыть trace; локально его также можно посмотреть командой `npx playwright show-trace`, указав путь к trace.zip. Результаты запусков и данные сессии исключены из Git.
 
 ## Первая практика
 
-В [tests/empty-login.spec.js](tests/empty-login.spec.js) реализуйте **один test()**:
+В [tests/practice/empty-login.spec.js](tests/practice/empty-login.spec.js) реализуйте **один test()**:
 
 1. Откройте главную страницу.
 2. Откройте форму входа.
