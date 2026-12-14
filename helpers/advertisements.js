@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { createReadStream } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { baseURL } from '../configs/environment.js';
 
@@ -33,6 +34,26 @@ export function isCreateAdvertisementRequest(request) {
   return request.method() === 'POST'
     && url.origin === new URL(baseURL).origin
     && url.pathname === advertisementPath;
+}
+
+export async function createAdvertisement(request, { title, description, price, quantity, photoPath }, token) {
+  const response = await request.post(advertisementPath, {
+    headers: { Authorization: `Bearer ${token}` },
+    multipart: {
+      title,
+      description,
+      price,
+      quantity,
+      photos: createReadStream(photoPath),
+    },
+  });
+  if (!response.ok()) {
+    throw new Error(`Не удалось создать объявление: HTTP ${response.status()}`);
+  }
+
+  const advertisement = await response.json();
+  if (!advertisement.id) throw new Error('API не вернул ID созданного объявления');
+  return advertisement;
 }
 
 export async function deleteOwnedAdvertisement(request, id, { user, token }) {

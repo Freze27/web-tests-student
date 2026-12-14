@@ -1,5 +1,25 @@
+import { loadCredentials } from '../configs/environment.js';
+import {
+  advertisementData,
+  createAdvertisement,
+  deleteOwnedAdvertisement,
+  isCreateAdvertisementRequest,
+} from '../helpers/advertisements.js';
+import { login } from '../helpers/auth.js';
 import { test as base, expect } from './auth.fixture.js';
-import { deleteOwnedAdvertisement, isCreateAdvertisementRequest } from '../helpers/advertisements.js';
+
+async function cleanupAdvertisements(request, createdIds, auth, trackingErrors = []) {
+  const deletions = await Promise.allSettled(
+    [...createdIds].map((id) => deleteOwnedAdvertisement(request, id, auth)),
+  );
+  const errors = [...trackingErrors];
+  for (const deletion of deletions) {
+    if (deletion.status === 'rejected') errors.push(deletion.reason);
+  }
+  if (errors.length > 0) {
+    throw new AggregateError(errors, 'Не удалось очистить объявления теста');
+  }
+}
 
 export const test = base.extend({
   advertisementCreation: async ({ authedPage, request }, use) => {
@@ -39,15 +59,25 @@ export const test = base.extend({
     } finally {
       authedPage.off('request', trackCreation);
       await Promise.all(creationRequests);
-      const deletions = await Promise.allSettled(
-        [...createdIds].map((id) => deleteOwnedAdvertisement(request, id, auth)),
-      );
-      for (const deletion of deletions) {
-        if (deletion.status === 'rejected') errors.push(deletion.reason);
-      }
-      if (errors.length > 0) {
-        throw new AggregateError(errors, 'Не удалось очистить объявления теста');
-      }
+      await cleanupAdvertisements(request, createdIds, auth, errors);
+    }
+  },
+
+  createTestAdvertisement: async ({ request }, use) => {
+    const auth = await login(request, loadCredentials());
+    if (!auth.user?.id || !auth.token) {
+      throw new Error('API входа не вернул данные учебного аккаунта');
+    }
+
+    const createdIds = new Set();
+    try {
+      await use(async () => {
+        const advertisement = await createAdvertisement(request, advertisementData(), auth.token);
+        createdIds.add(advertisement.id);
+        return advertisement;
+      });
+    } finally {
+      await cleanupAdvertisements(request, createdIds, auth);
     }
   },
 });

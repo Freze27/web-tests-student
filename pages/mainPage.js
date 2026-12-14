@@ -1,3 +1,4 @@
+import { AdvertisementCard } from '../components/advertisementCard.js';
 import { waitForAdvertisementSearch } from '../helpers/advertisements.js';
 import { BasePage } from './basePage.js';
 
@@ -10,7 +11,8 @@ export class MainPage extends BasePage {
     this.catalogLink = page.locator('header [data-marker="logo-link"]');
     this.createAdvertisementButton = page.locator('[data-marker="create-ad-button-desktop"]');
     this.searchInput = page.locator('[data-marker="search-input"]');
-    this.advertisementTitles = page.locator('[data-marker="ad-card-title"]');
+    this.advertisementCards = page.locator('main [data-marker="advertisement-card"]');
+    this.favoritesLink = page.locator('[data-marker="favorites-link-guest"]');
   }
 
   async openLogin() {
@@ -30,6 +32,11 @@ export class MainPage extends BasePage {
     await this.createAdvertisementButton.click();
   }
 
+  async openFavorites() {
+    await this.favoritesLink.click();
+    await this.page.waitForURL('/favorites');
+  }
+
   async search(title) {
     await Promise.all([
       waitForAdvertisementSearch(this.page, title),
@@ -37,9 +44,12 @@ export class MainPage extends BasePage {
     ]);
   }
 
+  advertisementCard(title) {
+    return new AdvertisementCard(this.page, this.advertisementCards, title);
+  }
+
   advertisementTitle(title) {
-    return this.advertisementTitles
-      .and(this.page.getByRole('heading', { name: title, exact: true }));
+    return this.advertisementCard(title).title;
   }
 
   async openAdvertisement(title) {
