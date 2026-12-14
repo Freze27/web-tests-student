@@ -102,3 +102,32 @@ git rev-parse HEAD
 - [Page Object — к практике по архитектуре](https://playwright.dev/docs/pom)
 - [Спецификация API Testboard — к лабораторной](https://testboard.avito.com/docs/swagger.json)
 - [Как сделать форк репозитория](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo)
+
+
+### Запуск тестов Лабораторной работы № 4
+
+Предварительно создать файл .env по образцу .env.example и заполнить почту и пароль аккаунта для тестов.
+
+Далее выполнить:
+```bash
+npm ci
+npx playwright install chromium
+```
+
+Для запуска тестов:
+```bash
+# Часть 1. Публикация объявлений
+npm test -- tests/create
+
+# Часть 2. Работа с избранным
+npm test -- tests/favorites
+
+# Один сценарий по имени
+npm test -- tests/favorites -g "При первом открытии избранного список пуст"
+
+# Обе части лабораторной
+npm test -- tests/create tests/favorites
+
+# Три прогона каждого теста лабораторной
+npm test -- tests/create tests/favorites --repeat-each=3
+```
